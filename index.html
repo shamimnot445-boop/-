@@ -1,0 +1,109 @@
+<!-- Jute-order-form.html
+   Simple single-file order form that opens WhatsApp or SMS with prefilled message
+   Usage: save as Jute-order-form.html and upload to your hosting (Hobewb / host).
+--><!doctype html>
+
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>জুট অর্ডার ফর্ম</title>
+  <style>
+    body{font-family: Arial, Helvetica, sans-serif;background:#f7f7fb;padding:24px}
+    .card{max-width:720px;margin:0 auto;background:#fff;border-radius:10px;padding:18px;box-shadow:0 6px 18px rgba(20,20,50,0.06)}
+    h1{font-size:20px;margin:0 0 12px}
+    label{display:block;font-size:14px;margin:10px 0 6px}
+    input,select,textarea{width:100%;padding:10px;border:1px solid #ddd;border-radius:6px;font-size:14px}
+    .row{display:flex;gap:10px}
+    .row > *{flex:1}
+    .buttons{display:flex;gap:10px;margin-top:14px}
+    button{flex:1;padding:10px;border:0;border-radius:8px;font-size:15px;cursor:pointer}
+    .primary{background:#0b9b3e;color:#fff}
+    .secondary{background:#0077cc;color:#fff}
+    .note{font-size:13px;color:#555;margin-top:10px}
+    @media(max-width:520px){.row{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>জুট বিক্রির অর্ডার পাঠান</h1>
+    <form id="orderForm">
+      <label>আপনার নাম</label>
+      <input type="text" id="name" placeholder="আপনার নাম (অপশনাল)"><label>আপনি কোন জুট দিতে চাচ্ছেন?</label>
+  <select id="juteType">
+    <option value="উইল">উইল</option>
+    <option value="সুপার (এলাস্টিক+কটন)">সুপার (এলাস্টিক+কটন)</option>
+    <option value="অন্যান্য">অন্যান্য</option>
+  </select>
+
+  <div class="row">
+    <div>
+      <label>রেট (প্রতি কেজি / টাকায়)</label>
+      <input type="number" id="rate" placeholder="রেট (TK)" min="0" step="0.01">
+    </div>
+    <div>
+      <label>আসবে কত কেজি (kg)</label>
+      <input type="number" id="weight" placeholder="মোট কেজি" min="0" step="0.01">
+    </div>
+  </div>
+
+  <label>পিক-আপ লোকেশন (অপশনাল)</label>
+  <input type="text" id="location" placeholder="উদাহরণ: জেলা, ইউনিয়ন বা ঠিকানা">
+
+  <label>যোগাযোগের নম্বর (আপনি যে নম্বর দিয়ে যোগাযোগ চান)</label>
+  <input type="tel" id="phone" placeholder="01XXXXXXXXX">
+
+  <label>অতিরিক্ত নোট (অপশনাল)</label>
+  <textarea id="note" rows="3" placeholder="কোনও বিশেষ নির্দেশ বা নোট লিখুন"></textarea>
+
+  <div class="buttons">
+    <button type="button" class="primary" id="sendWhatsapp">WhatsApp-এ পাঠান</button>
+    <button type="button" class="secondary" id="sendSms">SMS-এ পাঠান</button>
+  </div>
+
+  <p class="note">নোট: ফর্ম সাবমিট করলে একটি প্রস্তুতকৃত টেক্সট আপনার WhatsApp বা SMS অ্যাপে খুলবে যাতে আপনি সহজে পাঠাতে পারেন।</p>
+</form>
+
+  </div>  <script>
+    // পরিবর্তন করতে চাইলে এখানে আপনার WhatsApp নম্বর বসান (ইন্টারন্যাশনাল ফরম্যাট, country code ছাড়া 0 দিয়ে লিখবেন না)
+    const WA_NUMBER = '8801613250186'; // +8801613250186
+    const SMS_NUMBER = '01613250186';
+
+    function encode(s){return encodeURIComponent(s)}
+
+    function buildMessage(){
+      const name = document.getElementById('name').value.trim();
+      const jute = document.getElementById('juteType').value;
+      const rate = document.getElementById('rate').value;
+      const weight = document.getElementById('weight').value;
+      const location = document.getElementById('location').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const note = document.getElementById('note').value.trim();
+
+      let parts = [];
+      if(name) parts.push('নাম: ' + name);
+      parts.push('জুট ধরন: ' + jute);
+      if(rate) parts.push('রেট (প্রতি কেজি): ' + rate + ' টাকা');
+      if(weight) parts.push('মোট ওজন: ' + weight + ' kg');
+      if(location) parts.push('লোকেশন: ' + location);
+      if(phone) parts.push('যোগাযোগ নম্বর: ' + phone);
+      if(note) parts.push('নোট: ' + note);
+
+      parts.push('\n-- এ তথ্য Hobewb ওয়েবসাইটের মাধ্যমে পাঠানো হয়েছে --');
+      return parts.join('\n');
+    }
+
+    document.getElementById('sendWhatsapp').addEventListener('click', function(){
+      const msg = buildMessage();
+      const url = 'https://wa.me/' + WA_NUMBER + '?text=' + encode(msg);
+      window.open(url, '_blank');
+    });
+
+    document.getElementById('sendSms').addEventListener('click', function(){
+      const msg = buildMessage();
+      // sms: scheme works on mobile. Use &body= for iOS/Android variations
+      const url = 'sms:' + SMS_NUMBER + '?body=' + encode(msg);
+      window.open(url, '_self');
+    });
+  </script></body>
+</html>
